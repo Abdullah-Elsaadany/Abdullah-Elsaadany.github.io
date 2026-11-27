@@ -36,19 +36,83 @@
       <p>${esc(e.points[0])}</p>
     </article>`).join('');
 
+  /* ---------- Image viewer (projects + certificates) ---------- */
+  const lb = $('#lightbox'), lbStage = $('#lbStage'), lbCap = $('#lbCap');
+  const lbPrev = $('#lbPrev'), lbNext = $('#lbNext');
+  let vList = [], vIdx = 0, vTitle = '', vRow = false, lastFocus = null;
+  const renderViewer = () => {
+    if (vRow) {
+      lbStage.className = 'lb-stage row';
+      lbStage.innerHTML = vList.map((src, k) => `<img src="${esc(src)}" alt="${esc(vTitle)} screenshot ${k + 1}">`).join('');
+      lbCap.textContent = vTitle;
+    } else {
+      lbStage.className = 'lb-stage';
+      lbStage.innerHTML = `<img src="${esc(vList[vIdx])}" alt="${esc(vTitle)}${vList.length > 1 ? ' ' + (vIdx + 1) : ''}">`;
+      lbCap.textContent = vList.length > 1 ? `${vTitle} · ${vIdx + 1} / ${vList.length}` : vTitle;
+    }
+    const multi = !vRow && vList.length > 1;
+    lbPrev.hidden = lbNext.hidden = !multi;
+  };
+  const openViewer = (list, start, title, row = false) => {
+    if (!list.length) return;
+    vList = list; vIdx = start; vTitle = title; vRow = row; lastFocus = document.activeElement;
+    renderViewer();
+    lb.hidden = false;
+    document.body.style.overflow = 'hidden';
+    $('#lbClose').focus();
+  };
+  const closeViewer = () => {
+    lb.hidden = true; lbStage.innerHTML = ''; document.body.style.overflow = '';
+    if (lastFocus) lastFocus.focus();
+  };
+  const step = d => { vIdx = (vIdx + d + vList.length) % vList.length; renderViewer(); };
+  $('#lbClose').addEventListener('click', closeViewer);
+  lbPrev.addEventListener('click', () => step(-1));
+  lbNext.addEventListener('click', () => step(1));
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbStage) closeViewer(); });
+  document.addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') closeViewer();
+    if (e.key === 'ArrowRight' && !lbNext.hidden) step(1);
+    if (e.key === 'ArrowLeft' && !lbPrev.hidden) step(-1);
+  });
+
   /* ---------- Projects ---------- */
   const catName = { ai: 'AI', security: 'Security', network: 'Network', web: 'Web' };
-  const grid = $('#projGrid');
-  grid.innerHTML = S.projects.map(p => `
-    <article class="proj reveal">
-      <div class="proj-top"><span class="proj-cat">${catName[p.cat]}</span>${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</div>
-      <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
-      <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>
+  const tagsHtml = p => `<div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
+  const topHtml = p => `<div class="proj-top"><span class="proj-cat">${catName[p.cat]}</span>${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}</div>`;
+  const shotHtml = p => {
+    const n = p.shots.length;
+    const more = n > 1 && p.shot !== 'phone' ? `<span class="shot-count mono">+${n - 1} more</span>` : '';
+    if (p.shot === 'phone') {
+      return `<div class="shot shot-phone">${p.shots.map(src => `<div class="phone"><img src="${esc(src)}" alt="" loading="lazy"></div>`).join('')}</div>`;
+    }
+    const bar = p.shot === 'browser' ? '<div class="bbar"><i></i><i></i><i></i></div>' : '';
+    return `<div class="shot shot-${p.shot}"><div class="frame">${bar}<img src="${esc(p.shots[0])}" alt="" loading="lazy"></div>${more}</div>`;
+  };
+  const featured = S.projects.filter(p => p.shots && p.shots.length);
+  const others = S.projects.filter(p => !(p.shots && p.shots.length));
+  $('#fprojGrid').innerHTML = featured.map((p, i) => `
+    <article class="fproj reveal">
+      <button type="button" class="shot-btn" data-f="${i}" aria-label="View ${esc(p.title)} screenshots">${shotHtml(p)}<span class="shot-view mono">View</span></button>
+      <div class="fproj-body">
+        ${topHtml(p)}
+        <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+        ${tagsHtml(p)}
+        ${p.link ? `<a class="proj-link" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(p.link.label)} <span aria-hidden="true">↗</span></a>` : ''}
+      </div>
     </article>`).join('');
-  if (S.projects.length > 6) {
-    grid.insertAdjacentHTML('afterend', `<div class="more-wrap"><button class="btn btn-outline" id="moreProj">Show all ${S.projects.length} projects</button></div>`);
-    $('#moreProj').addEventListener('click', e => { grid.classList.add('show-all'); e.currentTarget.parentElement.remove(); });
-  }
+  $('#fprojGrid').addEventListener('click', e => {
+    const b = e.target.closest('.shot-btn'); if (!b) return;
+    const p = featured[+b.dataset.f];
+    openViewer(p.shots, 0, p.title, p.shot === 'phone');
+  });
+  $('#projGrid').innerHTML = others.map(p => `
+    <article class="proj reveal">
+      ${topHtml(p)}
+      <h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>
+      ${tagsHtml(p)}
+    </article>`).join('');
 
   /* ---------- Certificates ---------- */
   const stLabel = { done: 'Completed', progress: 'In progress', soon: 'Coming soon' };
@@ -101,19 +165,12 @@
       img.src = src;
     });
   });
-  const lb = $('#lightbox'), lbImgs = $('#lbImgs');
-  const closeLb = () => { lb.hidden = true; lbImgs.innerHTML = ''; };
   certGrid.addEventListener('click', ev => {
     const card = ev.target.closest('.cert');
     if (!card || !card.hasAttribute('data-has-img')) return;
     const i = +card.dataset.i;
-    lbImgs.innerHTML = loaded[i].filter(Boolean).map(src => `<img src="${esc(src)}" alt="${esc(S.certificates[i].title)} certificate">`).join('');
-    lb.hidden = false;
-    $('#lbClose').focus();
+    openViewer(loaded[i].filter(Boolean), 0, S.certificates[i].title + ' certificate');
   });
-  $('#lbClose').addEventListener('click', closeLb);
-  lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) closeLb(); });
 
   /* ---------- Nav state on scroll ---------- */
   const nav = $('.nav');

@@ -9,6 +9,7 @@ window.SITE = {
     whatsapp: "https://wa.me/201023318820",
     email: "abdullahmohamed222677@gmail.com",
     linkedin: "https://www.linkedin.com/in/abdullah-elsaadany/",
+    tryhackme: "https://tryhackme.com/p/AbdulllahMohamed",
     cv: "assets/Abdullah_Elsaadany_CV.pdf"
   },
 
@@ -89,23 +90,30 @@ window.SITE = {
     }
   ],
 
-  /* Projects — cat: ai | security | network | web */
+  /* Projects — cat: ai | security | network | web
+     Projects with "shots" are shown as large featured cards with screenshots.
+     shot: "phone" (mobile screenshots) | "browser" (website) | "window" (desktop app / page) */
   projects: [
-    { title: "Brain Tumor Detection App", cat: "ai", badge: "Graduation · Excellent", featured: true,
+    { title: "Brain Tumor Detection App", cat: "ai", badge: "Graduation · Excellent",
       text: "A Flutter mobile app that uses a CNN deep-learning model and medical image processing to classify brain tumors and support early diagnosis.",
-      tags: ["Deep Learning", "CNN", "Flutter", "Medical Imaging"] },
+      tags: ["Deep Learning", "CNN", "Flutter", "Medical Imaging"],
+      shot: "phone", shots: ["assets/projects/app-1.png", "assets/projects/app-2.png", "assets/projects/app-3.png"] },
+    { title: "College Web Projects", cat: "web",
+      text: "Designed and built several websites during university — responsive layouts, interactive front-ends and clean UI.",
+      tags: ["HTML", "CSS", "JavaScript", "Responsive"],
+      shot: "browser", shots: ["assets/projects/web-1.png", "assets/projects/web-2.png"] },
+    { title: "SOC Investigation Labs", cat: "security",
+      text: "Hunted brute-force attacks, analysed phishing and correlated logs in Splunk, and completed hands-on SOC investigation challenges on TryHackMe.",
+      tags: ["Splunk", "SIEM", "TryHackMe", "Blue Team"],
+      shot: "window", shots: ["assets/projects/tryhackme.png"],
+      link: { label: "TryHackMe profile", url: "https://tryhackme.com/p/AbdulllahMohamed" } },
+    { title: "Ransomware Simulation", cat: "security",
+      text: "Sandboxed, educational ransomware with AES-256-CBC encryption and a full recovery and integrity-validation engine.",
+      tags: ["Python", "AES-256", "Malware Analysis"],
+      shot: "window", shots: ["assets/projects/ransomware.png"] },
     { title: "Trust Model for Fog/Cloud Security", cat: "ai", badge: "Research · Excellent",
       text: "Two machine-learning models that score the trustworthiness of fog and cloud nodes to protect distributed systems.",
       tags: ["Machine Learning", "Cloud Security"] },
-    { title: "SOC Investigation Labs", cat: "security",
-      text: "Hunted brute-force attacks, analysed phishing and correlated logs across security events in Splunk.",
-      tags: ["Splunk", "SIEM", "Blue Team"] },
-    { title: "College Web Projects", cat: "web",
-      text: "Designed and built several websites during university — responsive layouts, interactive front-ends and clean UI.",
-      tags: ["HTML", "CSS", "JavaScript", "Responsive"] },
-    { title: "Ransomware Simulation", cat: "security",
-      text: "Sandboxed, educational ransomware with AES-256-CBC encryption and a full recovery and integrity-validation engine.",
-      tags: ["Python", "AES-256", "Malware Analysis"] },
     { title: "VMware Cybersecurity Lab", cat: "security",
       text: "A full virtual enterprise: firewall, Windows Server Active Directory, Linux MITM monitoring and security testing.",
       tags: ["VMware", "Active Directory", "Linux"] },
